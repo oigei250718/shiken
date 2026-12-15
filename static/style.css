@@ -276,9 +276,14 @@ h3 { font-size: 15px; color: #556; margin-bottom: 6px; }
 }
 .test-mode-hint { color: #8a919e; font-size: 13px; margin-bottom: 12px; }
 .test-prompt { font-size: 34px; font-weight: 700; margin-bottom: 16px; }
-.test-answer { color: #4a5160; font-size: 17px; line-height: 2; }
+.test-answer { color: #4a5160; font-size: 17px; line-height: 1.7; }
 .test-error-flag { margin-bottom: 10px; }
-.test-example { color: #6b7280; font-size: 15px; }
+.test-meanings { margin: 12px auto 0; max-width: 640px; text-align: left; }
+.test-meaning-item { padding: 10px 0; border-top: 1px dashed #e4e8ef; }
+.test-meaning-text { font-weight: 600; }
+.test-meaning-number { display: inline-block; min-width: 1.6em; color: #3a6fd8; }
+.test-examples { margin: 4px 0 0 1.6em; padding-left: 1.1em; color: #6b7280; font-size: 15px; }
+.test-examples li { padding: 2px 0; }
 .test-actions { justify-content: center; }
 
 .result-card {

@@ -59,6 +59,17 @@ func migrate() error {
 		}
 		log.Println("migrate: error_words 已增加 user_id 与自增主键")
 	}
+	// 3. error_words 增加错误次数；历史记录至少曾被标记为一次错误，初始化为 1。
+	cnt = 0
+	_ = db.QueryRow(`SELECT COUNT(*) FROM information_schema.columns
+		WHERE table_schema='shiken' AND table_name='error_words' AND column_name='error_count'`).Scan(&cnt)
+	if cnt == 0 {
+		if _, err := db.Exec(`ALTER TABLE error_words
+			ADD COLUMN error_count INT UNSIGNED NOT NULL DEFAULT 1 AFTER user_id`); err != nil {
+			return err
+		}
+		log.Println("migrate: error_words 已增加 error_count")
+	}
 	// 遗留易错词归属 root（幂等：root 不存在时子查询为 NULL，UPDATE 不生效）
 	_, _ = db.Exec(`UPDATE error_words SET user_id = (SELECT id FROM users WHERE username='root' LIMIT 1) WHERE user_id IS NULL`)
 	return nil

@@ -598,10 +598,10 @@ func listErrorWords(page int, userID int64) ([]Word, int, error) {
 	if err := db.QueryRow(`SELECT COUNT(*) FROM error_words WHERE user_id=?`, userID).Scan(&total); err != nil {
 		return nil, 0, err
 	}
-	rows, err := db.Query(`SELECT w.id, w.word, w.kana, w.level, w.created_at, w.updated_at
+	rows, err := db.Query(`SELECT w.id, w.word, w.kana, w.level, w.created_at, w.updated_at, ew.error_count
 		FROM error_words ew JOIN words w ON w.id = ew.word_id
 		WHERE ew.user_id = ?
-		ORDER BY ew.created_at DESC, w.id DESC LIMIT ? OFFSET ?`, userID, pageSize, (page-1)*pageSize)
+		ORDER BY ew.error_count DESC, ew.created_at DESC, w.id DESC LIMIT ? OFFSET ?`, userID, pageSize, (page-1)*pageSize)
 	if err != nil {
 		return nil, 0, err
 	}
@@ -609,7 +609,7 @@ func listErrorWords(page int, userID int64) ([]Word, int, error) {
 	var out []Word
 	for rows.Next() {
 		var w Word
-		if err := rows.Scan(&w.ID, &w.Word, &w.Kana, &w.Level, &w.CreatedAt, &w.UpdatedAt); err != nil {
+		if err := rows.Scan(&w.ID, &w.Word, &w.Kana, &w.Level, &w.CreatedAt, &w.UpdatedAt, &w.ErrorCount); err != nil {
 			return nil, 0, err
 		}
 		w.IsError = true
@@ -620,7 +620,15 @@ func listErrorWords(page int, userID int64) ([]Word, int, error) {
 }
 
 func addErrorWord(userID, id int64) error {
-	_, err := db.Exec(`INSERT IGNORE INTO error_words (user_id, word_id, created_at) VALUES (?,?,?)`, userID, id, now())
+	// 手动加入仅用于标记待复习，并不代表一次测试错误。
+	_, err := db.Exec(`INSERT IGNORE INTO error_words (user_id, word_id, error_count, created_at) VALUES (?,?,0,?)`, userID, id, now())
+	return err
+}
+
+// recordErrorWord 记录一次测试错误。若该单词已经在当前用户的易错库中，则原子地累加次数。
+func recordErrorWord(userID, id int64) error {
+	_, err := db.Exec(`INSERT INTO error_words (user_id, word_id, error_count, created_at) VALUES (?,?,1,?)
+		ON DUPLICATE KEY UPDATE error_count = error_count + 1`, userID, id, now())
 	return err
 }
 

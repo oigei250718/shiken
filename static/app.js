@@ -393,14 +393,22 @@ function initTest() {
     if (w.isError) parts.push('<div class="test-error-flag"><span class="tag tag-error">易错单词</span></div>');
     if (mode !== 'word') parts.push('<div><strong>' + esc(w.word) + '</strong></div>');
     if (mode !== 'kana' && w.kana) parts.push('<div>假名：' + esc(w.kana) + '</div>');
-    if (mode !== 'meaning') {
-      parts.push('<div>含义：' + esc(w.meanings.map(function (m) { return m.text; }).join('；')) + '</div>');
-    }
-    w.meanings.forEach(function (m) {
-      (m.examples || []).forEach(function (ex) {
-        parts.push('<div class="test-example">例句：' + esc(ex) + '</div>');
+    if (mode !== 'meaning' && w.meanings.length) {
+      parts.push('<div class="test-meanings">');
+      w.meanings.forEach(function (m, i) {
+        parts.push('<div class="test-meaning-item">');
+        parts.push('<div class="test-meaning-text"><span class="test-meaning-number">' + (i + 1) + '.</span>' + esc(m.text) + '</div>');
+        if (m.examples && m.examples.length) {
+          parts.push('<ul class="test-examples">');
+          m.examples.forEach(function (ex) {
+            parts.push('<li>' + esc(ex) + '</li>');
+          });
+          parts.push('</ul>');
+        }
+        parts.push('</div>');
       });
-    });
+      parts.push('</div>');
+    }
     el.innerHTML = parts.join('');
     el.style.display = 'block';
   };

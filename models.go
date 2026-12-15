@@ -20,15 +20,16 @@ type WordRef struct {
 
 // Word 单词完整信息
 type Word struct {
-	ID        int64
-	Word      string
-	Kana      string
-	Level     int
-	Meanings  []Meaning
-	Related   []WordRef
-	IsError   bool
-	CreatedAt string
-	UpdatedAt string
+	ID         int64
+	Word       string
+	Kana       string
+	Level      int
+	Meanings   []Meaning
+	Related    []WordRef
+	IsError    bool
+	ErrorCount int
+	CreatedAt  string
+	UpdatedAt  string
 }
 
 // MeaningTexts 返回所有含义文本
@@ -97,11 +98,11 @@ func (u *User) CanEdit() bool { return u != nil && (u.Role == "root" || u.Role =
 
 // Page 分页信息
 type Page struct {
-	Current   int
-	Total     int // 总页数
-	Count     int // 总条数
-	Query     string
-	Extra     template.URL // 附加查询参数（内部生成，可信），如 "&level=3"
-	HasPrev   bool
-	HasNext   bool
+	Current int
+	Total   int // 总页数
+	Count   int // 总条数
+	Query   string
+	Extra   template.URL // 附加查询参数（内部生成，可信），如 "&level=3"
+	HasPrev bool
+	HasNext bool
 }

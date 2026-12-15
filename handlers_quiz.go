@@ -100,7 +100,7 @@ func handleTestFinish(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	for _, id := range body.Unknown {
-		_ = addErrorWord(currentUserID(r), id)
+		_ = recordErrorWord(currentUserID(r), id)
 	}
 	ids := make([]string, 0, len(body.Unknown))
 	for _, id := range body.Unknown {
